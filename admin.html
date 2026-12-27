@@ -151,6 +151,24 @@ th{background:#eef6df}tr:hover td{background:#fbfdf3}
   .billGrand{border-top:2px solid #0f5132;margin-top:6px;padding-top:8px;font-size:17px}
   .billThanks{text-align:center;margin-top:20px;font-weight:700;color:#0f5132}
 }
+
+/* admin pack: alert, quick edit, stock toggle */
+.newOrderBanner{background:#e6f7eb;border:1.5px solid #2e7d46;color:#146c2e;border-radius:14px;padding:14px 16px;font-weight:900;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.newOrderBanner button{margin-left:auto;min-height:40px}
+.qPrice{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.qPrice input{width:74px;min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-weight:800;background:#fbfbf8;color:var(--ink)}
+.qPrice .qTick{color:#146c2e;font-weight:900;min-width:16px}
+.stockBtn{min-height:44px;border-radius:999px;border:1.5px solid #2e7d46;background:#e6f7eb;color:#146c2e;font-weight:900;padding:9px 14px;cursor:pointer}
+.stockBtn.out{background:#f3f4f6;border-color:#9ca3af;color:#4b5563}
+.waOrderBtn{display:inline-grid;place-items:center;min-height:44px;padding:9px 16px;border-radius:999px;background:#25d366;color:#fff;font-weight:900;text-decoration:none;font-size:13px}
+.locOrderBtn{display:inline-grid;place-items:center;min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);color:var(--green);font-weight:900;text-decoration:none;font-size:13px}
+@media(prefers-color-scheme:dark){
+  .newOrderBanner{background:#16281a;border-color:#2e7d46;color:#7fe0a0}
+  .qPrice input{background:#101d13;border-color:var(--line);color:var(--ink)}
+  .stockBtn{background:#16281a;color:#7fe0a0}
+  .stockBtn.out{background:#232323;color:#9ca3af}
+  .locOrderBtn{color:#b7e5a7}
+}
 </style>
 <script src="assets.js"></script>
 </head>
@@ -204,6 +222,9 @@ th{background:#eef6df}tr:hover td{background:#fbfdf3}
       <div class="statCard"><small>Today's Revenue</small><b id="ordTodayRevenue">₹0</b><span>Excludes cancelled</span></div>
       <div class="statCard"><small>Pending</small><b id="ordPendingCount">0</b><span>Needs action</span></div>
       <div class="statCard"><small>Total Loaded</small><b id="ordTotalCount">0</b><span>Newest first, max 500</span></div>
+      <div class="statCard"><small>This Week Orders</small><b id="ordWeekCount">0</b><span>Last 7 days, IST</span></div>
+      <div class="statCard"><small>This Week Revenue</small><b id="ordWeekRevenue">₹0</b><span>Excludes cancelled</span></div>
+      <div class="statCard"><small>Avg Order Value</small><b id="ordAov">₹0</b><span>This week, excl. cancelled</span></div>
     </div>
     <div class="orderToolbar">
       <button class="orderChip active" data-ordfilter="all" aria-pressed="true">All</button>
@@ -215,8 +236,10 @@ th{background:#eef6df}tr:hover td{background:#fbfdf3}
       <button class="orderChip" data-ordfilter="cancelled" aria-pressed="false">Cancelled</button>
       <input class="input" id="orderSearch" placeholder="Search name, phone or order ID…" style="max-width:280px" aria-label="Search orders" />
       <button class="btn" id="ordersRefreshBtn">↻ Refresh</button>
+      <button class="btn" id="soundToggleBtn" aria-pressed="true">🔊 Sound on</button>
       <button class="btn btnPrimary" id="ordersCsvBtn">⬇ Export CSV</button>
     </div>
+    <div class="newOrderBanner" id="newOrderBanner" role="alert" hidden><span id="newOrderText">🔔 New order received</span><button type="button" class="btn" id="newOrderDismiss">OK</button></div>
     <div class="ordersError" id="ordersError" role="alert" hidden></div>
     <div id="ordersList"><div class="ordersEmpty">Login to load orders.</div></div>
   </section>
@@ -5816,7 +5839,13 @@ function render(){
   for(var i=0;i<show.length;i++){
     var p = show[i];
     var vegLabel = p.veg_type === 'non-veg' ? '🔴 Non-veg' : (p.veg_type === 'veg' ? '🟢 Veg' : '');
-    html += '<tr><td><b>'+esc(p.emoji||'📦')+' '+esc(p.name)+'</b>' + (p.in_stock === false ? '<span class="oosTag">OUT OF STOCK</span>' : '') + (vegLabel ? '<span class="vegTag">'+vegLabel+'</span>' : '') + '<br><small style="color:#888">'+esc(p.id)+'</small></td><td>'+esc(p.cat)+'</td><td>₹'+p.price+' <small style="text-decoration:line-through;color:#999">₹'+p.mrp+'</small></td><td style="text-align:center"><button class="btn" data-edit="'+esc(p.id)+'">Edit</button> <button class="btn" style="color:#e53e3e" data-del="'+esc(p.id)+'">Delete</button></td></tr>';
+    var oos = p.in_stock === false;
+    html += '<tr'+(oos?' style="opacity:.55"':'')+'><td><b>'+esc(p.emoji||'📦')+' '+esc(p.name)+'</b>' + (oos ? '<span class="oosTag">OUT OF STOCK</span>' : '') + (vegLabel ? '<span class="vegTag">'+vegLabel+'</span>' : '') + '<br><small style="color:#888">'+esc(p.id)+'</small></td><td>'+esc(p.cat)+'</td>' +
+    '<td><div class="qPrice"><label>₹<input type="number" min="1" inputmode="numeric" data-qprice="'+esc(p.id)+'" value="'+esc(p.price)+'" aria-label="Price for '+esc(p.name)+'"></label>' +
+    '<label><small>MRP</small> ₹<input type="number" min="1" inputmode="numeric" data-qmrp="'+esc(p.id)+'" value="'+esc(p.mrp)+'" aria-label="MRP for '+esc(p.name)+'"></label>' +
+    '<span class="qTick" data-qtick="'+esc(p.id)+'"></span></div></td>' +
+    '<td style="text-align:center"><button type="button" class="stockBtn'+(oos?' out':'')+'" data-stock="'+esc(p.id)+'" aria-pressed="'+(!oos)+'">'+(oos?'⚪ Out of stock':'🟢 In stock')+'</button> ' +
+    '<button class="btn" data-edit="'+esc(p.id)+'">Edit</button> <button class="btn" style="color:#e53e3e" data-del="'+esc(p.id)+'">Delete</button></td></tr>';
   }
   tbody.innerHTML = html || '<tr><td colspan="4" style="text-align:center;padding:20px">No products – Push to seed</td></tr>';
   document.getElementById('pageInfo').textContent = list.length+' results, showing '+show.length;
@@ -6076,6 +6105,12 @@ async function loadOrders(){
     if(result.error) throw result.error;
     ORDERS = (Array.isArray(result.data) ? result.data : []).map(sanitizeOrder).filter(Boolean);
     if(errBox) errBox.hidden = true;
+    var _ids = ORDERS.map(function(o){ return o.id; });
+    if(knownOrderIds !== null){
+      var _fresh = _ids.filter(function(id){ return knownOrderIds.indexOf(id) === -1; });
+      if(_fresh.length) alertNewOrders(_fresh.length);
+    }
+    knownOrderIds = _ids;
   }catch(e){
     ORDERS = [];
     var msg = String(e && e.message || e || 'Unknown error');
@@ -6119,6 +6154,16 @@ function updateOrderStats(){
   document.getElementById('ordTodayRevenue').textContent = moneyIN(revenue);
   document.getElementById('ordPendingCount').textContent = pending;
   document.getElementById('ordTotalCount').textContent = ORDERS.length;
+  var weekStartKey = istDateKey(new Date(Date.now() - 6*24*60*60*1000));
+  var week = ORDERS.filter(function(o){
+    var d = new Date(o.created_at);
+    return !isNaN(d) && istDateKey(d) >= weekStartKey;
+  });
+  var weekPaid = week.filter(function(o){ return o.status !== 'cancelled'; });
+  var weekRevenue = weekPaid.reduce(function(a,o){ return a + safeNum(o.total); }, 0);
+  document.getElementById('ordWeekCount').textContent = week.length;
+  document.getElementById('ordWeekRevenue').textContent = moneyIN(weekRevenue);
+  document.getElementById('ordAov').textContent = moneyIN(weekPaid.length ? Math.round(weekRevenue/weekPaid.length) : 0);
   var badge = document.getElementById('pendingBadge');
   badge.textContent = pending;
   badge.hidden = pending === 0;
@@ -6168,7 +6213,10 @@ function orderCardHTML(o){
       '</tbody></table></div></details>' +
     '<div class="orderActions"><label style="font-weight:800;font-size:13px">Status ' +
       '<select data-order-status="' + esc(o.id) + '" aria-label="Update status for order ' + esc(o.id) + '">' + options + '</select></label>' +
-      '<button type="button" class="btn" data-print-order="' + esc(o.id) + '">🖨️ Print bill</button></div>' +
+      '<button type="button" class="btn" data-print-order="' + esc(o.id) + '">🖨️ Print bill</button>' +
+      (phoneOk ? '<a class="waOrderBtn" target="_blank" rel="noopener noreferrer" href="https://wa.me/91' + esc(o.customer_phone) + '?text=' + encodeURIComponent('Hello ' + (o.customer_name || 'Customer') + ', your TUM HUM basket order ' + o.id + ' (Total ' + moneyIN(o.total) + ') is confirmed. We will deliver it today. Thank you!') + '">💬 WhatsApp customer</a>' : '') +
+      (o.customer_location ? '<a class="locOrderBtn" target="_blank" rel="noopener noreferrer" href="' + esc(o.customer_location) + '">📍 Location</a>' : '') +
+      '</div>' +
     '</article>';
 }
 
@@ -6202,6 +6250,128 @@ document.getElementById('orderSearch').addEventListener('input', renderOrders);
 document.getElementById('ordersRefreshBtn').addEventListener('click', async function(){
   await loadOrders();
   toast('Orders refreshed');
+});
+
+/* ---------- admin pack: new-order alert + auto-refresh ---------- */
+var knownOrderIds = null;
+var adminSoundOn = true;
+try{ adminSoundOn = localStorage.getItem('thb_admin_sound') !== '0'; }catch(e){}
+var _audioCtx = null, _audioReady = false;
+function primeAudio(){
+  if(_audioReady) return;
+  try{
+    _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(_audioCtx.state === 'suspended') _audioCtx.resume();
+    _audioReady = true;
+  }catch(e){}
+}
+document.addEventListener('pointerdown', primeAudio);
+document.addEventListener('keydown', primeAudio);
+function beepNewOrder(){
+  if(!adminSoundOn || !_audioReady || !_audioCtx) return;
+  try{
+    if(_audioCtx.state === 'suspended') _audioCtx.resume();
+    [880, 1174].forEach(function(freq, i){
+      var osc = _audioCtx.createOscillator(), gain = _audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, _audioCtx.currentTime + i*0.18);
+      gain.gain.exponentialRampToValueAtTime(0.25, _audioCtx.currentTime + i*0.18 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, _audioCtx.currentTime + i*0.18 + 0.32);
+      osc.connect(gain); gain.connect(_audioCtx.destination);
+      osc.start(_audioCtx.currentTime + i*0.18);
+      osc.stop(_audioCtx.currentTime + i*0.18 + 0.35);
+    });
+  }catch(e){}
+}
+function alertNewOrders(count){
+  var banner = document.getElementById('newOrderBanner');
+  var text = document.getElementById('newOrderText');
+  if(text) text.textContent = '🔔 ' + (count === 1 ? 'New order received' : count + ' new orders received');
+  if(banner) banner.hidden = false;
+  toast('🔔 New order received');
+  beepNewOrder();
+}
+document.getElementById('newOrderDismiss').addEventListener('click', function(){
+  document.getElementById('newOrderBanner').hidden = true;
+});
+function updateSoundToggle(){
+  var btn = document.getElementById('soundToggleBtn');
+  btn.textContent = adminSoundOn ? '🔊 Sound on' : '🔇 Sound off';
+  btn.setAttribute('aria-pressed', adminSoundOn ? 'true' : 'false');
+}
+document.getElementById('soundToggleBtn').addEventListener('click', function(){
+  adminSoundOn = !adminSoundOn;
+  try{ localStorage.setItem('thb_admin_sound', adminSoundOn ? '1' : '0'); }catch(e){}
+  updateSoundToggle();
+  if(adminSoundOn){ primeAudio(); beepNewOrder(); }
+});
+updateSoundToggle();
+setInterval(function(){
+  if(currentUser && supabaseClient && knownOrderIds !== null && !document.hidden) loadOrders();
+}, 30000);
+
+/* ---------- admin pack: quick price / stock ---------- */
+async function saveQuickProduct(product){
+  var clean = sanitizeProduct(product);
+  if(!clean) throw new Error('Invalid product data');
+  var row = {id:clean.id, name:clean.name, display_name:clean.displayName, cat:clean.cat, emoji:clean.emoji, unit:clean.unit, price:clean.price, mrp:clean.mrp, image:clean.image, veg_type:clean.veg_type || null, in_stock:clean.in_stock !== false};
+  var result = await supabaseClient.from('products').upsert(row, {onConflict:'id'});
+  if(result.error) throw result.error;
+  return clean;
+}
+document.getElementById('tbody').addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && e.target.matches('[data-qprice],[data-qmrp]')){ e.preventDefault(); e.target.blur(); }
+});
+document.getElementById('tbody').addEventListener('change', async function(e){
+  var priceEl = e.target.closest('[data-qprice]');
+  var mrpEl = e.target.closest('[data-qmrp]');
+  var el = priceEl || mrpEl;
+  if(!el) return;
+  var id = el.getAttribute(priceEl ? 'data-qprice' : 'data-qmrp');
+  var idx = PRODUCTS.findIndex(function(x){ return x.id === id; });
+  if(idx < 0) return;
+  var row = el.closest('tr');
+  var pIn = row.querySelector('[data-qprice]'), mIn = row.querySelector('[data-qmrp]');
+  var tick = row.querySelector('[data-qtick]');
+  var price = parseInt(pIn.value, 10), mrp = parseInt(mIn.value, 10);
+  function revert(msg){
+    pIn.value = PRODUCTS[idx].price; mIn.value = PRODUCTS[idx].mrp;
+    if(tick) tick.textContent = '✗';
+    toast(msg);
+  }
+  if(!supabaseClient || !currentUser){ revert('Login first'); return; }
+  if(!(price > 0) || !(mrp >= price)){ revert('Price must be above 0 and MRP at least the price'); return; }
+  if(price === PRODUCTS[idx].price && mrp === PRODUCTS[idx].mrp) return;
+  el.disabled = true;
+  try{
+    var updated = await saveQuickProduct(Object.assign({}, PRODUCTS[idx], {price:price, mrp:mrp}));
+    PRODUCTS[idx] = updated;
+    saveLocal(); updateStats();
+    if(tick) tick.textContent = '✓';
+    toast('Price saved: ' + updated.name + ' ₹' + updated.price);
+  }catch(err){
+    revert('Price save failed — reverted');
+    console.warn('Quick price save failed', err && err.message);
+  }finally{ el.disabled = false; }
+});
+document.getElementById('tbody').addEventListener('click', async function(e){
+  var btn = e.target.closest('[data-stock]');
+  if(!btn) return;
+  var id = btn.getAttribute('data-stock');
+  var idx = PRODUCTS.findIndex(function(x){ return x.id === id; });
+  if(idx < 0) return;
+  if(!supabaseClient || !currentUser){ toast('Login first'); return; }
+  btn.disabled = true;
+  try{
+    var updated = await saveQuickProduct(Object.assign({}, PRODUCTS[idx], {in_stock: PRODUCTS[idx].in_stock === false}));
+    PRODUCTS[idx] = updated;
+    saveLocal(); render();
+    toast(updated.name + (updated.in_stock === false ? ' — out of stock' : ' — in stock'));
+  }catch(err){
+    btn.disabled = false;
+    toast('Stock update failed');
+    console.warn('Stock toggle failed', err && err.message);
+  }
 });
 
 document.getElementById('ordersList').addEventListener('change', async function(e){
@@ -6257,7 +6427,7 @@ function printBill(orderId){
   if(!bill){ bill = document.createElement('div'); bill.id = 'printBill'; document.body.appendChild(bill); }
   bill.innerHTML =
     '<div class="billHead"><img src="logo.png" alt="" width="54" height="54">' +
-    '<div><h1>TUM HUM basket</h1><p>100% Pure Veg Grocery · Ludhiana<br>WhatsApp: +91 80540 14445 · Open daily 7 AM–10 PM</p></div></div>' +
+    '<div><h1>TUM HUM basket</h1><p>100% Pure Veg Grocery · Ludhiana<br>WhatsApp: +91 80547 80013 · Open daily 7 AM–10 PM</p></div></div>' +
     '<p class="billMeta"><b>Order ID:</b> ' + esc(o.id) + (o.is_preorder ? ' · 🌙 Pre-order' : '') +
     '<br><b>Date:</b> ' + esc(orderDateTimeIST(o.created_at)) +
     '<br><b>Payment:</b> ' + (o.payment_method === 'upi' ? 'UPI on Delivery' : 'Cash on Delivery') + '</p>' +
