@@ -5607,6 +5607,9 @@ function finishOrder(_win, subtotal, isPreorder, check){
   showThankYou(orderId, total, check.details.payment, isPreorder);
 }
 
+/* loader failsafe: never trap the customer on the splash screen */
+setTimeout(()=>{ var l=document.getElementById('loader'); if(l){ l.classList.add('hidden'); setTimeout(()=>l.remove(),600); } }, 2500);
+
 /* ---------- PRODUCT MODAL ---------- */
 function openProduct(productId){
   const p = PRODUCTS.find(x=>x.id===productId);
@@ -6489,7 +6492,8 @@ async function loadFromSupabase(){
     const metaEl = document.getElementById('resultMeta');
     if (metaEl) metaEl.textContent = 'Syncing with Supabase...';
     const supabaseClient = window.supabase.createClient(THBSUPABASE.url, THBSUPABASE.key);
-    const { data, error } = await supabaseClient.from(THBSUPABASE.table).select('*').order('created_at', {ascending:true}).limit(500);
+    const _q = supabaseClient.from(THBSUPABASE.table).select('*').order('created_at', {ascending:true}).limit(500);
+    const { data, error } = await Promise.race([_q, new Promise(res=>setTimeout(()=>res({data:null,error:new Error('timeout')}),3500))]);
     if (error) throw error;
     if (Array.isArray(data) && data.length>0) {
       const mapped = data.map(p=>({
