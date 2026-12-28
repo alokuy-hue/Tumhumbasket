@@ -176,6 +176,30 @@ th{background:#eef6df}tr:hover td{background:#fbfdf3}
 .loginBox .input{font-size:16px;min-height:52px;padding:14px;-webkit-user-select:text;user-select:text;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto;position:relative;z-index:102;background:#fff;color:#15231b}
 .loginBox label{pointer-events:auto}
 @media(prefers-color-scheme:dark){.loginBox .input{background:#101d13;color:#e8f3e4}}
+
+/* admin MCQ round: big today stats, one-tap status, bulk price, OOS */
+.orderStats .heroStat{padding:20px;border:2px solid var(--green)}
+.orderStats .heroStat small{font-size:12px}
+.orderStats .heroStat b{font-size:40px;line-height:1.05;margin:6px 0 2px}
+.orderStats .heroStat span{color:var(--muted);font-weight:700;font-size:12.5px}
+.nextStatusBtn{min-height:54px;padding:13px 24px;border-radius:999px;border:0;background:var(--green);color:#fff;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 10px 22px rgba(15,81,50,.22)}
+.nextStatusBtn:disabled{opacity:.55;cursor:wait}
+.stockChips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bulkTool{border:1.5px dashed var(--green);border-radius:16px;padding:14px;margin-bottom:14px;background:#f4f9ec}
+.bulkTool h4{margin:0 0 4px;color:var(--green);font-size:15px}
+.bulkTool p{margin:0 0 10px;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.5}
+.bulkRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bulkRow .select,.bulkRow .input{width:auto;min-height:48px;font-size:16px}
+.bulkRow #bulkPercent{width:110px}
+.bulkPreview{margin-top:10px;font-weight:800;font-size:13.5px;line-height:1.55}
+.bulkProgress{margin-top:8px;font-weight:800;font-size:13px;color:var(--green)}
+@media(max-width:520px){.orderStats .heroStat b{font-size:34px}.nextStatusBtn{width:100%}}
+@media(prefers-color-scheme:dark){
+  .orderStats .heroStat{border-color:#2e7d46}
+  .nextStatusBtn{background:#1a7f37}
+  .bulkTool{background:#14231a;border-color:#2e7d46}
+  .bulkTool h4{color:#7fe0a0}
+}
 </style>
 <script src="assets.js"></script>
 </head>
@@ -212,16 +236,16 @@ th{background:#eef6df}tr:hover td{background:#fbfdf3}
 
 
   <div class="adminTabs" role="tablist" aria-label="Admin sections">
-    <button class="tabBtn active" id="tabProductsBtn" role="tab" aria-selected="true">🧺 Products</button>
-    <button class="tabBtn" id="tabOrdersBtn" role="tab" aria-selected="false">🧾 Orders<span class="tabBadge" id="pendingBadge" hidden>0</span></button>
+    <button class="tabBtn active" id="tabOrdersBtn" role="tab" aria-selected="true">🧾 Orders<span class="tabBadge" id="pendingBadge" hidden>0</span></button>
+    <button class="tabBtn" id="tabProductsBtn" role="tab" aria-selected="false">🧺 Products</button>
     <button class="tabBtn" id="tabCustomersBtn" role="tab" aria-selected="false">👥 Customers</button>
   </div>
 
-  <section id="ordersTab" hidden aria-label="Orders dashboard">
+  <section id="ordersTab" aria-label="Orders dashboard">
     <div class="orderStats">
-      <div class="statCard"><small>Today's Orders</small><b id="ordTodayCount">0</b><span>Asia/Kolkata</span></div>
-      <div class="statCard"><small>Today's Revenue</small><b id="ordTodayRevenue">₹0</b><span>Excludes cancelled</span></div>
-      <div class="statCard"><small>Pending</small><b id="ordPendingCount">0</b><span>Needs action</span></div>
+      <div class="statCard heroStat"><small>Today's Revenue</small><b id="ordTodayRevenue">₹0</b><span>Excludes cancelled</span></div>
+      <div class="statCard heroStat"><small>Today's Orders</small><b id="ordTodayCount">0</b><span>Asia/Kolkata</span></div>
+      <div class="statCard heroStat"><small>Pending</small><b id="ordPendingCount">0</b><span>Needs action</span></div>
       <div class="statCard"><small>Total Loaded</small><b id="ordTotalCount">0</b><span>Newest first, max 500</span></div>
       <div class="statCard"><small>This Week Orders</small><b id="ordWeekCount">0</b><span>Last 7 days, IST</span></div>
       <div class="statCard"><small>This Week Revenue</small><b id="ordWeekRevenue">₹0</b><span>Excludes cancelled</span></div>
@@ -255,14 +279,14 @@ th{background:#eef6df}tr:hover td{background:#fbfdf3}
     <p style="color:var(--muted);font-size:12px;font-weight:600">Built from the latest 500 loaded orders. Total spent excludes cancelled orders.</p>
   </section>
 
-  <div class="stats" id="productStats">
+  <div class="stats" id="productStats" hidden>
     <div class="statCard"><small>Total Products</small><b id="statTotal">440</b><span id="statSource">Supabase Live</span></div>
     <div class="statCard"><small>Categories</small><b id="statCats">6</b><span>Staples, Snacks, Beverages, Masala, Home Care</span></div>
     <div class="statCard"><small>Logged In As</small><b id="statUser" style="font-size:14px">-</b><span>Supabase Authenticated</span></div>
     <div class="statCard"><small>Stock Value</small><b id="statValue">₹0</b><span>Sum of price</span></div>
   </div>
 
-  <div class="layout" id="productLayout">
+  <div class="layout" id="productLayout" hidden>
     <div class="card" style="position:sticky;top:84px">
       <h3 id="formTitle">Add Product (Secure)</h3>
       <div style="display:grid;gap:12px">
@@ -286,6 +310,22 @@ th{background:#eef6df}tr:hover td{background:#fbfdf3}
         <input class="input" id="search" placeholder="Search 440 products..." style="max-width:280px" />
         <select class="select" id="catFilter" style="max-width:180px"><option value="">All cats</option></select>
         <span id="resultInfo" style="font-size:12px;color:var(--muted);align-self:center"></span>
+      </div>
+      <div class="stockChips" role="group" aria-label="Stock filter">
+        <button type="button" class="orderChip active" data-stockfilter="all" aria-pressed="true">All products (<span id="stockAllCount">0</span>)</button>
+        <button type="button" class="orderChip" data-stockfilter="out" aria-pressed="false">⚪ Out of stock (<span id="stockOutCount">0</span>)</button>
+        <button type="button" class="orderChip" data-stockfilter="in" aria-pressed="false">🟢 In stock (<span id="stockInCount">0</span>)</button>
+      </div>
+      <div class="bulkTool">
+        <h4>🏷️ Bulk price change</h4>
+        <p>Change price and MRP together by a percent, for all products or one category. Example: 5 means +5%, -10 means 10% less. You will see a preview and confirm before anything changes.</p>
+        <div class="bulkRow">
+          <select class="select" id="bulkScope" aria-label="Bulk price scope"><option value="">All products</option></select>
+          <input class="input" id="bulkPercent" type="number" step="0.5" min="-50" max="50" inputmode="decimal" placeholder="% e.g. 5" aria-label="Percent change" />
+          <button type="button" class="btn btnPrimary" id="bulkApplyBtn" style="min-height:48px">Preview &amp; apply</button>
+        </div>
+        <div class="bulkPreview" id="bulkPreview" aria-live="polite"></div>
+        <div class="bulkProgress" id="bulkProgress" aria-live="polite"></div>
       </div>
       <div class="tableWrap"><table><thead><tr><th>Product</th><th>Cat</th><th>Price</th><th style="text-align:center">Actions</th></tr></thead><tbody id="tbody"></tbody></table></div>
       <div id="pageInfo" style="text-align:center;color:var(--muted);font-size:12px;margin-top:8px"></div>
@@ -5676,6 +5716,7 @@ function onLoginSuccess(session){
     status.style.color = '#0f5132';
   }
 
+  switchAdminTab('orders');
   // Load products + orders only after authentication is established.
   loadProducts();
   loadOrders();
@@ -5818,8 +5859,10 @@ async function loadProducts(){
     toast('Supabase fetch failed, using local: '+e.message);
   }
   saveLocal();
+  fillCats();
   render();
   updateStats();
+  updateBulkPreview();
 }
 
 function saveLocal(){
@@ -5830,17 +5873,39 @@ function fillCats(){
   var allCats = CATEGORIES.slice();
   PRODUCTS.forEach(function(p){ if(p.cat && allCats.indexOf(p.cat)===-1) allCats.push(p.cat); });
   var opts = allCats.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
+  var prevCat = $('#f_cat').value, prevFilter = $('#catFilter').value;
+  var bulkEl = document.getElementById('bulkScope');
+  var prevBulk = bulkEl ? bulkEl.value : '';
   $('#f_cat').innerHTML = '<option value="">Select cat</option>'+opts;
   $('#catFilter').innerHTML = '<option value="">All cats</option>'+opts;
+  if(bulkEl) bulkEl.innerHTML = '<option value="">All products</option>'+opts;
+  $('#f_cat').value = prevCat; $('#catFilter').value = prevFilter;
+  if(bulkEl) bulkEl.value = prevBulk;
+}
+var productStockFilter = 'all';
+function groupOutOfStockFirst(list){
+  var out = [], inStock = [];
+  (list || []).forEach(function(p){ (p.in_stock === false ? out : inStock).push(p); });
+  return out.concat(inStock);
 }
 function getFiltered(){
   var q = ($('#search').value||'').toLowerCase().trim();
   var cat = $('#catFilter').value;
-  return PRODUCTS.filter(function(p){
+  var list = PRODUCTS.filter(function(p){
     var okCat = !cat || p.cat===cat;
     var okQ = !q || String(p.name||'').toLowerCase().indexOf(q)!==-1 || String(p.cat||'').toLowerCase().indexOf(q)!==-1;
-    return okCat && okQ;
+    var okStock = productStockFilter === 'all' ||
+      (productStockFilter === 'out' ? p.in_stock === false : p.in_stock !== false);
+    return okCat && okQ && okStock;
   }).slice().reverse();
+  return groupOutOfStockFirst(list);
+}
+function updateStockCounts(){
+  var out = PRODUCTS.filter(function(p){ return p.in_stock === false; }).length;
+  var set = function(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; };
+  set('stockAllCount', PRODUCTS.length);
+  set('stockOutCount', out);
+  set('stockInCount', PRODUCTS.length - out);
 }
 function render(){
   var list = getFiltered();
@@ -5858,7 +5923,8 @@ function render(){
     '<td style="text-align:center"><button type="button" class="stockBtn'+(oos?' out':'')+'" data-stock="'+esc(p.id)+'" aria-pressed="'+(!oos)+'">'+(oos?'⚪ Out of stock':'🟢 In stock')+'</button> ' +
     '<button class="btn" data-edit="'+esc(p.id)+'">Edit</button> <button class="btn" style="color:#e53e3e" data-del="'+esc(p.id)+'">Delete</button></td></tr>';
   }
-  tbody.innerHTML = html || '<tr><td colspan="4" style="text-align:center;padding:20px">No products – Push to seed</td></tr>';
+  tbody.innerHTML = html || '<tr><td colspan="4" style="text-align:center;padding:20px">' + (productStockFilter === 'out' ? '🎉 Nothing is out of stock.' : 'No products match.') + '</td></tr>';
+  updateStockCounts();
   document.getElementById('pageInfo').textContent = list.length+' results, showing '+show.length;
 }
 function updateStats(){
@@ -5978,6 +6044,9 @@ var ORDERS = [];
 var orderFilter = 'all';
 var ORDER_STATUSES = ['pending','confirmed','packed','out_for_delivery','delivered','cancelled'];
 var ORDER_STATUS_LABELS = {pending:'Pending',confirmed:'Confirmed',packed:'Packed',out_for_delivery:'Out for delivery',delivered:'Delivered',cancelled:'Cancelled'};
+var NEXT_ORDER_STATUS = {pending:'confirmed',confirmed:'packed',packed:'out_for_delivery',out_for_delivery:'delivered'};
+var NEXT_STATUS_BUTTON = {pending:'✓ Confirm order',confirmed:'📦 Mark packed',packed:'🛵 Out for delivery',out_for_delivery:'✅ Delivered'};
+function nextOrderStatus(status){ return NEXT_ORDER_STATUS[status] || null; }
 
 function cleanOrderText(v,max){
   return String(v==null?'':v).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max||200);
@@ -6222,7 +6291,9 @@ function orderCardHTML(o){
       '<div class="tableWrap"><table><thead><tr><th>Item</th><th style="text-align:center">Qty</th><th style="text-align:right">Price</th><th style="text-align:right">Amount</th></tr></thead><tbody>' +
       (itemRows || '<tr><td colspan="4">No item details stored.</td></tr>') +
       '</tbody></table></div></details>' +
-    '<div class="orderActions"><label style="font-weight:800;font-size:13px">Status ' +
+    '<div class="orderActions">' +
+      (nextOrderStatus(o.status) ? '<button type="button" class="nextStatusBtn" data-next-status="' + esc(o.id) + '">' + NEXT_STATUS_BUTTON[o.status] + '</button>' : '') +
+      '<label style="font-weight:800;font-size:13px">Status ' +
       '<select data-order-status="' + esc(o.id) + '" aria-label="Update status for order ' + esc(o.id) + '">' + options + '</select></label>' +
       '<button type="button" class="btn" data-print-order="' + esc(o.id) + '">🖨️ Print bill</button>' +
       (phoneOk ? '<a class="waOrderBtn" target="_blank" rel="noopener noreferrer" href="https://wa.me/91' + esc(o.customer_phone) + '?text=' + encodeURIComponent('Hello ' + (o.customer_name || 'Customer') + ', your TUM HUM basket order ' + o.id + ' (Total ' + moneyIN(o.total) + ') is confirmed. We will deliver it today. Thank you!') + '">💬 WhatsApp customer</a>' : '') +
@@ -6384,18 +6455,13 @@ document.getElementById('tbody').addEventListener('click', async function(e){
   }
 });
 
-document.getElementById('ordersList').addEventListener('change', async function(e){
-  var sel = e.target.closest('[data-order-status]');
-  if(!sel) return;
-  var id = sel.getAttribute('data-order-status');
+async function updateOrderStatus(id, next, controls){
   var order = ORDERS.find(function(o){ return o.id === id; });
-  if(!order) return;
+  if(!order || ORDER_STATUSES.indexOf(next) === -1) return;
   var prev = order.status;
-  var next = sel.value;
-  if(ORDER_STATUSES.indexOf(next) === -1){ sel.value = prev; return; }
   if(next === prev) return;
-  if(!supabaseClient || !currentUser){ sel.value = prev; toast('Login first'); return; }
-  sel.disabled = true;
+  if(!supabaseClient || !currentUser){ toast('Login first'); renderOrders(); return; }
+  (controls || []).forEach(function(el){ if(el) el.disabled = true; });
   try{
     var result = await supabaseClient.from('orders').update({status: next}).eq('id', id);
     if(result.error) throw result.error;
@@ -6403,12 +6469,18 @@ document.getElementById('ordersList').addEventListener('change', async function(
     renderOrders();
     toast('Order ' + id + ' → ' + ORDER_STATUS_LABELS[next]);
   }catch(err){
-    sel.value = prev;
+    order.status = prev;
+    renderOrders();
     toast('Status update failed — reverted');
     console.warn('Order status update failed', err && err.message);
-  }finally{
-    sel.disabled = false;
   }
+}
+document.getElementById('ordersList').addEventListener('change', function(e){
+  var sel = e.target.closest('[data-order-status]');
+  if(!sel) return;
+  var card = sel.closest('[data-order-card]');
+  var btn = card ? card.querySelector('[data-next-status]') : null;
+  updateOrderStatus(sel.getAttribute('data-order-status'), sel.value, [sel, btn]);
 });
 
 function orderWholesaleSaving(o){
@@ -6461,6 +6533,18 @@ function printBill(orderId){
   window.print();
 }
 document.getElementById('ordersList').addEventListener('click', function(e){
+  var nextBtn = e.target.closest('[data-next-status]');
+  if(nextBtn){
+    var id = nextBtn.getAttribute('data-next-status');
+    var order = ORDERS.find(function(o){ return o.id === id; });
+    if(order && nextOrderStatus(order.status)){
+      var card = nextBtn.closest('[data-order-card]');
+      var sel = card ? card.querySelector('[data-order-status]') : null;
+      nextBtn.textContent = 'Saving…';
+      updateOrderStatus(id, nextOrderStatus(order.status), [nextBtn, sel]);
+    }
+    return;
+  }
   var btn = e.target.closest('[data-print-order]');
   if(btn) printBill(btn.getAttribute('data-print-order'));
 });
@@ -6496,8 +6580,113 @@ document.getElementById('ordersCsvBtn').addEventListener('click', function(){
 });
 
 
+/* ---------- admin MCQ: stock filter chips + bulk price ---------- */
+document.querySelectorAll('[data-stockfilter]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    productStockFilter = btn.getAttribute('data-stockfilter');
+    document.querySelectorAll('[data-stockfilter]').forEach(function(b){
+      var active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    render();
+  });
+});
+function bulkTargets(){
+  var scope = document.getElementById('bulkScope').value;
+  return PRODUCTS.filter(function(p){ return !scope || p.cat === scope; });
+}
+function bulkCalc(product, percent){
+  var price = Math.max(1, Math.round(safeNum(product.price) * (1 + percent/100)));
+  var mrp = Math.max(price, Math.round(safeNum(product.mrp) * (1 + percent/100)));
+  return {price: price, mrp: mrp};
+}
+function readBulkPercent(){
+  var raw = document.getElementById('bulkPercent').value;
+  if(String(raw).trim() === '') return null;
+  var pct = Number(raw);
+  return isFinite(pct) ? pct : null;
+}
+function updateBulkPreview(){
+  var box = document.getElementById('bulkPreview');
+  if(!box) return;
+  var pct = readBulkPercent();
+  var targets = bulkTargets();
+  var scope = document.getElementById('bulkScope').value;
+  if(pct === null){ box.textContent = targets.length + ' product' + (targets.length===1?'':'s') + ' in ' + (scope || 'All products') + '. Enter a percent to preview.'; return; }
+  if(pct === 0 || pct < -50 || pct > 50){ box.textContent = '⚠️ Enter a percent between -50 and 50 (not 0).'; return; }
+  var ex = targets[0];
+  var calc = ex ? bulkCalc(ex, pct) : null;
+  box.textContent = (pct > 0 ? '+' : '') + pct + '% on ' + targets.length + ' product' + (targets.length===1?'':'s') +
+    ' (' + (scope || 'All products') + ')' +
+    (ex ? '. Example: ' + ex.name + ' ₹' + ex.price + ' → ₹' + calc.price + ' (MRP ₹' + ex.mrp + ' → ₹' + calc.mrp + ').' : '.');
+}
+document.getElementById('bulkScope').addEventListener('change', updateBulkPreview);
+document.getElementById('bulkPercent').addEventListener('input', updateBulkPreview);
+var bulkRunning = false;
+document.getElementById('bulkApplyBtn').addEventListener('click', async function(){
+  if(bulkRunning) return;
+  if(!supabaseClient || !currentUser){ toast('Login first'); return; }
+  var pct = readBulkPercent();
+  if(pct === null || pct === 0 || pct < -50 || pct > 50){
+    toast('Enter a percent between -50 and 50 (not 0)');
+    updateBulkPreview();
+    return;
+  }
+  var scope = document.getElementById('bulkScope').value;
+  var targets = bulkTargets();
+  if(!targets.length){ toast('No products in this scope'); return; }
+  var ex = targets[0], calc = bulkCalc(ex, pct);
+  var ok = confirm('Bulk price change\n\nScope: ' + (scope || 'All products') +
+    '\nPercent: ' + (pct > 0 ? '+' : '') + pct + '%' +
+    '\nProducts: ' + targets.length +
+    '\nExample: ' + ex.name + ' ₹' + ex.price + ' → ₹' + calc.price + ' (MRP ₹' + ex.mrp + ' → ₹' + calc.mrp + ')' +
+    '\n\nPrice and MRP of all these products will change in Supabase. Continue?');
+  if(!ok) return;
+  bulkRunning = true;
+  var btn = document.getElementById('bulkApplyBtn');
+  var progress = document.getElementById('bulkProgress');
+  btn.disabled = true;
+  document.getElementById('bulkScope').disabled = true;
+  document.getElementById('bulkPercent').disabled = true;
+  var done = 0, failed = 0;
+  try{
+    for(var i = 0; i < targets.length; i += 100){
+      var chunk = targets.slice(i, i + 100);
+      var rows = chunk.map(function(p){
+        var c = bulkCalc(p, pct);
+        return {id:p.id, name:p.name, display_name:p.displayName || p.name, cat:p.cat, emoji:p.emoji,
+          unit:p.unit, price:c.price, mrp:c.mrp, image:p.image,
+          veg_type:p.veg_type || null, in_stock:p.in_stock !== false};
+      });
+      progress.textContent = 'Updating ' + Math.min(i + chunk.length, targets.length) + ' / ' + targets.length + '…';
+      var result = await supabaseClient.from('products').upsert(rows, {onConflict:'id'});
+      if(result.error){
+        failed += chunk.length;
+        console.warn('Bulk chunk failed', result.error.message);
+      }else{
+        done += chunk.length;
+        chunk.forEach(function(p){
+          var c = bulkCalc(p, pct);
+          var idx = PRODUCTS.findIndex(function(x){ return x.id === p.id; });
+          if(idx >= 0){ PRODUCTS[idx] = Object.assign({}, PRODUCTS[idx], {price:c.price, mrp:c.mrp}); }
+        });
+      }
+    }
+    saveLocal(); render(); updateStats(); updateBulkPreview();
+    progress.textContent = '✅ Done: ' + done + ' updated' + (failed ? ', ❌ ' + failed + ' failed' : '') + '.';
+    toast('Bulk price: ' + done + ' updated' + (failed ? ', ' + failed + ' failed' : ''));
+  }finally{
+    bulkRunning = false;
+    btn.disabled = false;
+    document.getElementById('bulkScope').disabled = false;
+    document.getElementById('bulkPercent').disabled = false;
+  }
+});
+
 // Init
 fillCats();
+updateBulkPreview();
 checkSession();
 </script>
 </body>
