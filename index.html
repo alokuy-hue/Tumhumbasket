@@ -733,7 +733,7 @@ footer{border-radius:28px 28px 0 0}
 .cartReminder p{flex:1;margin:0;font-size:14px;font-weight:800;color:var(--ink)}
 .cartReminder .crView{min-height:42px;padding:9px 16px;border-radius:999px;background:var(--green);color:#fff;font-weight:900;white-space:nowrap}
 .cartReminder .crClose{width:36px;height:36px;border-radius:50%;font-size:18px;color:var(--muted);flex:0 0 auto}
-.installCorner{position:fixed;left:12px;bottom:18px;z-index:33;display:flex;align-items:center;gap:2px;background:var(--green);border-radius:999px;box-shadow:0 14px 30px rgba(15,81,50,.35);padding:4px 6px 4px 4px;transition:bottom .25s ease}
+.installCorner{position:fixed;left:12px;bottom:18px;z-index:34;display:flex;align-items:center;gap:2px;background:var(--green);border-radius:999px;box-shadow:0 14px 30px rgba(15,81,50,.35);padding:4px 6px 4px 4px;transition:bottom .25s ease}
 .installCorner[hidden]{display:none}
 .installCornerBtn{min-height:44px;padding:10px 16px;border-radius:999px;color:#fff;font-weight:900;font-size:13.5px;white-space:nowrap}
 .installCornerClose{width:30px;height:30px;border-radius:50%;color:#d9ecc8;font-size:16px;flex:0 0 auto}
@@ -6567,21 +6567,22 @@ function updateStoreBanner(){
   const popup = $('#installPopup');
   const corner = $('#installCorner');
   if(!popup) return;
-  const KEY = 'thb_install_dismissed_at';
+  /* Corner install button: ALWAYS visible unless the app is installed.
+     The \u00d7 only hides it for the current session; it returns next visit.
+     (Old 7-day localStorage dismissal removed \u2014 it made the button vanish.) */
+  const SKEY = 'thb_install_hidden_session';
   const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   if(standalone){ if(corner) corner.hidden = true; return; }
-  function dismissedRecently(){
-    try{
-      const t = Number(localStorage.getItem(KEY) || 0);
-      return t > 0 && (Date.now() - t) < 7 * 24 * 60 * 60 * 1000;
-    }catch(e){ return false; }
+  try{ localStorage.removeItem('thb_install_dismissed_at'); }catch(e){}
+  function hiddenThisSession(){
+    try{ return sessionStorage.getItem(SKEY) === '1'; }catch(e){ return false; }
   }
   function dismiss(){
     popup.hidden = true;
     if(corner) corner.hidden = true;
-    try{ localStorage.setItem(KEY, String(Date.now())); }catch(e){}
+    try{ sessionStorage.setItem(SKEY, '1'); }catch(e){}
   }
-  function showCorner(){ if(corner && !dismissedRecently()) corner.hidden = false; }
+  function showCorner(){ if(corner && !hiddenThisSession()) corner.hidden = false; }
   showCorner();
   let deferred = null;
   window.addEventListener('beforeinstallprompt', e=>{
@@ -6592,7 +6593,6 @@ function updateStoreBanner(){
   window.addEventListener('appinstalled', ()=>{
     popup.hidden = true;
     if(corner) corner.hidden = true;
-    try{ localStorage.setItem(KEY, String(Date.now())); }catch(e){}
     showToast('🧺 TUM HUM basket installed');
   });
   const installBtn = $('#installBtn'), laterBtn = $('#installLaterBtn');
@@ -6603,7 +6603,7 @@ function updateStoreBanner(){
     try{
       deferred.prompt();
       const choice = await deferred.userChoice;
-      if(!choice || choice.outcome !== 'accepted') dismiss();
+      if(!choice || choice.outcome !== 'accepted') showCorner();
       else if(corner) corner.hidden = true;
     }catch(e){ showInstructions(); }
     deferred = null;
