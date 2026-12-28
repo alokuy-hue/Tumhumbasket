@@ -761,12 +761,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f0b4
 }
 </style>
 
-<script src="assets.js?v=9.6"></script>
+<script src="assets.js?v=9.7"></script>
 <script>
 /* Auto-update: plain link hamesha latest version khole.
    Har deploy par APP_VERSION + version.json + SW cache (thb-vX-Y)
    + assets.js?v= ek saath badhao. */
-const APP_VERSION = '9.6';
+const APP_VERSION = '9.7';
 window.THB_APP_VERSION = APP_VERSION;
 (function initAutoUpdate(){
   try{
@@ -840,7 +840,7 @@ window.THB_APP_VERSION = APP_VERSION;
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
 <script>
-// Supabase Config - you can set via admin.html or localStorage
+// Supabase config (inline; admin panel is a separate local file)
 const THBSUPABASE = (function(){
   var defUrl="https://ysugaslkvsllfddjyffg.supabase.co", defKey="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlzdWdhc2xrdnNsbGZkZGp5ZmZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0NDI2ODQsImV4cCI6MjEwMzAxODY4NH0.9JR4urDo02in8zEGwgjcB0tde6tp9HZ_llgjjXouw6Q";
   var savedUrl='', savedKey='';
@@ -6817,7 +6817,7 @@ async function initStore(){
       pill.style.color = '#0f5132';
       pill.style.borderColor = '#b7e5a7';
     } else {
-      pill.textContent = '○ Local mode • '+PRODUCTS.length+' products • Configure Supabase in admin.html';
+      pill.textContent = '○ Local mode • '+PRODUCTS.length+' products';
       pill.style.background = '#fff';
     }
   }

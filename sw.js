@@ -1,14 +1,14 @@
 /* TUM HUM basket service worker v8
    Caches the storefront app shell + images for fast repeat visits.
    NEVER caches: admin.html, Supabase API/auth, WhatsApp, or non-GET. */
-const CACHE = 'thb-v9-6';
+const CACHE = 'thb-v9-7';
 const SHELL = [
   './',
   'index.html',
   'supabase-config.js',
   'manifest.json',
   'icon.svg',
-  'assets.js?v=9.6'
+  'assets.js?v=9.7'
 ];
 
 self.addEventListener('install', event => {

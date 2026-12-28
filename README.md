@@ -12,3 +12,5 @@ kabhi mat bhejo. Har deploy par ye chaar ek saath badhao:
 (`thb-vX-Y`, sw.js), aur `assets.js?v=` (index.html + sw.js shell).
 Site khud version.json check karke purana cache saaf karke
 ek baar reload ho jati hai.
+
+Admin panel is NOT deployed here — owner runs it as a local .html file. Do not add admin.html to this repo.
