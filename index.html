@@ -761,7 +761,83 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f0b4
 }
 </style>
 
-<script src="assets.js"></script>
+<script src="assets.js?v=9.6"></script>
+<script>
+/* Auto-update: plain link hamesha latest version khole.
+   Har deploy par APP_VERSION + version.json + SW cache (thb-vX-Y)
+   + assets.js?v= ek saath badhao. */
+const APP_VERSION = '9.6';
+window.THB_APP_VERSION = APP_VERSION;
+(function initAutoUpdate(){
+  try{
+    var proto = window.location.protocol, host = window.location.hostname;
+    if(proto !== 'https:' && host !== 'localhost' && host !== '127.0.0.1') return;
+    var lastCheck = 0, updating = false, pendingVersion = null;
+    function checkoutFocused(){
+      var el = document.activeElement;
+      return !!(el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+    }
+    function applyUpdate(version){
+      if(updating) return;
+      if(checkoutFocused()){
+        pendingVersion = version; /* form bharte time reload nahi */
+        return;
+      }
+      var guardKey = 'thb_update_reload_' + version;
+      try{
+        if(sessionStorage.getItem(guardKey)) return; /* loop guard */
+        sessionStorage.setItem(guardKey, '1');
+      }catch(e){}
+      updating = true;
+      var jobs = [];
+      if(window.caches && caches.keys){
+        jobs.push(caches.keys().then(function(keys){
+          return Promise.all(keys.filter(function(k){ return k.indexOf('thb-') === 0; })
+            .map(function(k){ return caches.delete(k); }));
+        }).catch(function(){}));
+      }
+      if('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations){
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function(regs){
+          return Promise.all(regs.map(function(r){
+            return r.update().catch(function(){}).then(function(){ return r.unregister(); });
+          }));
+        }).catch(function(){}));
+      }
+      Promise.all(jobs).then(function(){
+        try{
+          var u = new URL(window.location.href);
+          u.searchParams.delete('v'); /* purana ?v= saaf, product link bacha rahe */
+          window.location.replace(u.toString());
+        }catch(e){ window.location.reload(); }
+      });
+    }
+    function checkVersion(){
+      var now = Date.now();
+      if(updating || now - lastCheck < 30000) return;
+      lastCheck = now;
+      fetch('version.json?ts=' + now, {cache:'no-store'})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){
+          if(d && d.version && String(d.version) !== APP_VERSION) applyUpdate(String(d.version));
+        })
+        .catch(function(){});
+    }
+    document.addEventListener('focusout', function(){
+      if(pendingVersion) setTimeout(function(){
+        if(pendingVersion && !checkoutFocused()){ var v = pendingVersion; pendingVersion = null; applyUpdate(v); }
+      }, 800);
+    });
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState === 'visible') checkVersion();
+    });
+    window.addEventListener('focus', checkVersion);
+    setInterval(checkVersion, 15 * 60 * 1000);
+    if(document.readyState === 'loading')
+      document.addEventListener('DOMContentLoaded', function(){ setTimeout(checkVersion, 1200); });
+    else setTimeout(checkVersion, 1200);
+  }catch(e){}
+})();
+</script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
 <script>
 // Supabase Config - you can set via admin.html or localStorage

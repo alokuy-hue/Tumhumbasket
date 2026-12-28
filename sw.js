@@ -1,14 +1,14 @@
 /* TUM HUM basket service worker v8
    Caches the storefront app shell + images for fast repeat visits.
    NEVER caches: admin.html, Supabase API/auth, WhatsApp, or non-GET. */
-const CACHE = 'thb-v9-5';
+const CACHE = 'thb-v9-6';
 const SHELL = [
   './',
   'index.html',
   'supabase-config.js',
   'manifest.json',
   'icon.svg',
-  'assets.js'
+  'assets.js?v=9.6'
 ];
 
 self.addEventListener('install', event => {
@@ -31,6 +31,7 @@ self.addEventListener('activate', event => {
 
 function isExcluded(url) {
   return url.pathname.endsWith('/admin.html') ||
+    url.pathname.endsWith('/version.json') ||
     url.hostname.endsWith('.supabase.co') ||
     url.hostname === 'wa.me' ||
     url.hostname.endsWith('.whatsapp.com');
@@ -62,6 +63,23 @@ self.addEventListener('fetch', event => {
   }
 
   const sameOrigin = url.origin === self.location.origin;
+
+  // assets.js (product photos): network first so new photos/version
+  // kabhi purane cache se na atke; offline par cached copy.
+  if (sameOrigin && url.pathname.endsWith('/assets.js')) {
+    event.respondWith(
+      fetch(req.url, {cache: 'no-cache'})
+        .then(res => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(cache => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req, {ignoreSearch: true}))
+    );
+    return;
+  }
   const isImage = req.destination === 'image' || /\.(webp|png|jpg|jpeg|gif|svg)$/i.test(url.pathname);
   const isShellAsset = sameOrigin && /\.(js|css|json)$/i.test(url.pathname);
 
