@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0b3d2c"/>
+  <rect x="36" y="36" width="440" height="440" rx="96" fill="#0f5132"/>
+  <circle cx="256" cy="256" r="188" fill="#145c3a"/>
+  <!-- groceries -->
+  <circle cx="196" cy="196" r="42" fill="#e63946"/>
+  <path d="M196 154 q6 -26 34 -30 q-4 28 -34 30z" fill="#57cc5e"/>
+  <circle cx="316" cy="192" r="46" fill="#f59e0b"/>
+  <path d="M316 146 q8 -24 36 -26 q-6 26 -36 26z" fill="#57cc5e"/>
+  <rect x="238" y="128" width="36" height="86" rx="10" fill="#fff7e0"/>
+  <rect x="248" y="108" width="16" height="26" rx="5" fill="#d7f36b"/>
+  <!-- basket handle -->
+  <path d="M150 252 Q256 132 362 252" fill="none" stroke="#f3d27a" stroke-width="20" stroke-linecap="round"/>
+  <!-- basket body -->
+  <path d="M118 252 h276 l-34 142 a24 24 0 0 1 -24 18 H176 a24 24 0 0 1 -24 -18 z" fill="#e9c46a"/>
+  <path d="M118 252 h276 l-8 34 H126 z" fill="#c98f2d"/>
+  <g stroke="#b57f22" stroke-width="10" stroke-linecap="round">
+    <path d="M176 300 l14 92"/><path d="M256 300 v94"/><path d="M336 300 l-14 92"/>
+    <path d="M140 336 h232"/><path d="M152 374 h208"/>
+  </g>
+  <text x="256" y="466" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="900" fill="#fff7e0">TUM HUM</text>
+</svg>
