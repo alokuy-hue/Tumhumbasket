@@ -169,6 +169,13 @@ th{background:#eef6df}tr:hover td{background:#fbfdf3}
   .stockBtn.out{background:#232323;color:#9ca3af}
   .locOrderBtn{color:#b7e5a7}
 }
+
+/* login typing fix: Android tap/keyboard */
+.loginOverlay{overflow-y:auto;-webkit-overflow-scrolling:touch;backdrop-filter:none;-webkit-backdrop-filter:none;align-items:flex-start;padding-top:6vh}
+.loginBox{position:relative;z-index:101}
+.loginBox .input{font-size:16px;min-height:52px;padding:14px;-webkit-user-select:text;user-select:text;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto;position:relative;z-index:102;background:#fff;color:#15231b}
+.loginBox label{pointer-events:auto}
+@media(prefers-color-scheme:dark){.loginBox .input{background:#101d13;color:#e8f3e4}}
 </style>
 <script src="assets.js"></script>
 </head>
@@ -180,8 +187,8 @@ th{background:#eef6df}tr:hover td{background:#fbfdf3}
     <h2 style="margin:0 0 6px;font-family:Fraunces,serif">Admin Login</h2>
     <p style="margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.4">Enter your email and password to continue.</p>
     <div style="display:grid;gap:12px">
-      <div><label class="label" for="loginEmail">Email</label><input class="input" id="loginEmail" type="email" autocomplete="username" placeholder="you@example.com" /></div>
-      <div><label class="label" for="loginPass">Password</label><input class="input" id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" /></div>
+      <div><label class="label" for="loginEmail">Email</label><input class="input" id="loginEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="you@example.com" /></div>
+      <div><label class="label" for="loginPass">Password</label><input class="input" id="loginPass" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="••••••••" /></div>
       <div id="loginErr" style="color:var(--red);font-size:12px;display:none;background:var(--red-light);padding:8px 10px;border-radius:8px"></div>
       <button class="btn btnPrimary" style="width:100%;justify-content:center;padding:12px" id="loginBtn">Login →</button>
     </div>
@@ -5704,7 +5711,10 @@ async function checkSession(){
 
 
 ['loginEmail','loginPass'].forEach(function(id){
-  document.getElementById(id).addEventListener('keydown', function(e){
+  var inp=document.getElementById(id);
+  inp.removeAttribute('readonly'); inp.disabled=false;
+  inp.addEventListener('click', function(){ inp.focus(); });
+  inp.addEventListener('keydown', function(e){
     if (e.key === 'Enter') document.getElementById('loginBtn').click();
   });
 });
