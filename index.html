@@ -4954,7 +4954,11 @@ function safeNum(v){ var n=Number(v); return Number.isFinite(n)?Math.max(0,Math.
 function safeImageUrl(v){
   var s=String(v==null?'':v).trim().replace(/^\.\//,'');
   if(!s) return '';
+  if(/^data:image\/(webp|png|jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(s)) return s; /* already resolved */
+  if(/^blob:/.test(s)) return s;
   s=s.replace(/^(assets\/[A-Za-z0-9._/-]+)\.p[n]g$/i,'$1.webp'); /* legacy DB rows */
+  var _alias={'assets/wheat-flour.webp':'assets/atta.webp','assets/sugar.webp':'assets/besan.webp','assets/salt.webp':'assets/baking-soda-imli.webp','assets/red-chilli-powder.webp':'assets/chaat-masala.webp','assets/red-masoor-dal.webp':'assets/matar-dal.webp','assets/pumpkin-seeds.webp':'assets/dry-fruits.webp','assets/tea.webp':'assets/chaipatti.webp','assets/turmeric-powder.webp':'assets/garam-masala-premium.webp','assets/tomato-ketchup.webp':'assets/mint-chutney.webp','assets/sabat-dhaniya.webp':'assets/coriander-powder.webp','assets/star.webp':'assets/laung.webp','assets/suji.webp':'assets/besan.webp','assets/refined-oil.webp':'assets/black-vinegar.webp','assets/rose-sharbat.webp':'assets/orange-sharbat.webp','assets/red-chilli-sauce.webp':'assets/green-chilli-sauce.webp','assets/schezwan-chutney.webp':'assets/green-chilli-sauce.webp','assets/rajma.webp':'assets/lal-rajma.webp','assets/raungi.webp':'assets/kaali-maah.webp','assets/urad-dal.webp':'assets/kaali-maah.webp'};
+  if(_alias[s]) s=_alias[s];
   if(window.THB_ASSETS && window.THB_ASSETS[s]) return window.THB_ASSETS[s];
   if(/^assets\/[A-Za-z0-9._/-]+$/.test(s) && s.indexOf('..')===-1) return s;
   try{ var u=new URL(s); if(u.protocol==='https:'){ if(u.hostname==='images.unsplash.com'){ u.searchParams.set('w','480'); u.searchParams.set('q','75'); } return u.href; } }catch(e){}
