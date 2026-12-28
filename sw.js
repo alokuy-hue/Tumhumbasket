@@ -1,7 +1,7 @@
 /* TUM HUM basket service worker v8
    Caches the storefront app shell + images for fast repeat visits.
    NEVER caches: admin.html, Supabase API/auth, WhatsApp, or non-GET. */
-const CACHE = 'thb-v9-3';
+const CACHE = 'thb-v9-4';
 const SHELL = [
   './',
   'index.html',
@@ -14,7 +14,9 @@ const SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => Promise.allSettled(SHELL.map(url => cache.add(url))))
+      .then(cache => Promise.allSettled(SHELL.map(url =>
+        fetch(url, {cache: 'reload'}).then(res => { if (res.ok) return cache.put(url, res); })
+      )))
       .then(() => self.skipWaiting())
   );
 });
@@ -46,10 +48,12 @@ self.addEventListener('fetch', event => {
   if (req.mode === 'navigate') {
     if (url.pathname.endsWith('/admin.html')) return;
     event.respondWith(
-      fetch(req)
+      fetch(req.url, {cache: 'no-cache'})
         .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE).then(cache => cache.put('index.html', copy));
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(cache => cache.put('index.html', copy));
+          }
           return res;
         })
         .catch(() => caches.match('index.html'))
@@ -66,7 +70,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       caches.open(CACHE).then(cache =>
         cache.match(req).then(cached => {
-          const network = fetch(req).then(res => {
+          const network = fetch(req, {cache: 'no-cache'}).then(res => {
             if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
             return res;
           }).catch(() => cached);

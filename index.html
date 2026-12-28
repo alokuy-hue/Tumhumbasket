@@ -6427,7 +6427,25 @@ function registerServiceWorker(){
     const proto = window.location.protocol;
     const host = window.location.hostname;
     if(proto !== 'https:' && host !== 'localhost' && host !== '127.0.0.1') return;
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    /* Prompt updates for installed PWA: never HTTP-cache sw.js, check
+       for a new worker on open/focus/visibility + every 15 min, and
+       reload once when the new worker takes control. */
+    const hadController = !!navigator.serviceWorker.controller;
+    let swRefreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', ()=>{
+      if(!hadController || swRefreshing) return;
+      swRefreshing = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(reg=>{
+      const checkForUpdate = ()=>{ try{ reg.update().catch(()=>{}); }catch(e){} };
+      checkForUpdate();
+      setInterval(checkForUpdate, 15 * 60 * 1000);
+      document.addEventListener('visibilitychange', ()=>{
+        if(document.visibilityState === 'visible') checkForUpdate();
+      });
+      window.addEventListener('focus', checkForUpdate);
+    }).catch(()=>{});
   }catch(e){}
 }
 
