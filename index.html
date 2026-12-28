@@ -312,10 +312,10 @@ body{padding-bottom:0}
 .freeDel p{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--green)}
 .freeDelTrack{height:9px;background:#e2ecd2;border-radius:99px;overflow:hidden}
 .freeDelTrack i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2e7d46,#7fb069);border-radius:99px;transition:width .4s ease}
-.stickyCart{position:fixed;left:50%;transform:translate(-50%,calc(100% + 120px));bottom:18px;z-index:32;width:min(560px,calc(100% - 28px));min-height:60px;border-radius:18px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px;box-shadow:0 20px 44px rgba(15,81,50,.38);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s ease,visibility .35s;text-align:left;opacity:0;visibility:hidden;pointer-events:none}
+.stickyCart{position:fixed;left:50%;transform:translate(-50%,calc(100% + 120px));bottom:18px;z-index:32;width:min(560px,calc(100% - 28px));min-height:44px;border-radius:14px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 14px;box-shadow:0 12px 28px rgba(15,81,50,.38);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s ease,visibility .35s;text-align:left;opacity:0;visibility:hidden;pointer-events:none}
 .stickyCart.show{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto}
-.stickyCart b{font-size:16px}.stickyCart small{display:block;color:#d9ecc8;font-weight:700}
-.stickyCart .viewBasket{background:var(--lime);color:var(--green);font-weight:900;padding:11px 16px;border-radius:999px;white-space:nowrap}
+.stickyCart b{font-size:15px;line-height:1.15}.stickyCart small{display:block;color:#d9ecc8;font-weight:700;font-size:11px;line-height:1.15}
+.stickyCart .viewBasket{background:var(--lime);color:var(--green);font-weight:900;font-size:13px;padding:7px 13px;border-radius:999px;white-space:nowrap}
 .bottomNav{display:none}
 .trustStrip{max-width:1240px;margin:8px auto 0;padding:0 24px}
 .trustInner{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -737,10 +737,10 @@ footer{border-radius:28px 28px 0 0}
 .installCorner[hidden]{display:none}
 .installCornerBtn{min-height:44px;padding:10px 16px;border-radius:999px;color:#fff;font-weight:900;font-size:13.5px;white-space:nowrap}
 .installCornerClose{width:30px;height:30px;border-radius:50%;color:#d9ecc8;font-size:16px;flex:0 0 auto}
-body.hasStickyCart .installCorner{bottom:96px}
+body.hasStickyCart .installCorner{bottom:80px}
 @media(max-width:860px){
   .installCorner{bottom:calc(84px + env(safe-area-inset-bottom))}
-  body.hasStickyCart .installCorner{bottom:calc(164px + env(safe-area-inset-bottom))}
+  body.hasStickyCart .installCorner{bottom:calc(148px + env(safe-area-inset-bottom))}
   .cartReminder{top:132px}
 }
 /* design polish (no heavy animation) */
