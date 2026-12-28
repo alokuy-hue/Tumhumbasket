@@ -710,6 +710,55 @@ footer{border-radius:28px 28px 0 0}
 .cartPanel{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .cartList{flex:0 1 auto;max-height:30vh}
 .whatsapp{position:sticky;bottom:0;z-index:6;min-height:54px;font-size:15px;box-shadow:0 -6px 24px rgba(15,81,50,.25)}
+
+/* ===== MCQ round 5 + corner install (v9) ===== */
+#buyAgainSection{background:linear-gradient(145deg,#f2f9dc,#e6f7eb);border:1px solid #cfe788;border-radius:22px;padding:14px 14px 6px;margin:18px 0 4px}
+.buyAgainAll{min-height:48px;padding:12px 20px;font-size:14.5px;box-shadow:0 10px 22px rgba(15,81,50,.28)}
+.newBadge{position:absolute;top:10px;left:10px;z-index:3;background:#ff7a45;color:#fff;font-size:10.5px;font-weight:900;letter-spacing:.6px;padding:5px 8px;border-radius:999px;box-shadow:0 6px 14px rgba(255,122,69,.35)}
+.newBadge.below{top:44px}
+.savingsLine{flex-direction:column;align-items:center;text-align:center;gap:2px;padding:16px 14px;border-radius:16px;border-width:1.5px}
+.savingsLine .savingsHead{font-size:19px;font-weight:900;letter-spacing:-.2px}
+.savingsLine #savingsAmt{font-size:26px;font-weight:900;line-height:1.1}
+.savingsLine .savingsBreak{font-size:12px;font-weight:700;opacity:.85}
+.freeDelSuggest{margin:10px 0 2px;background:#fbfdf3;border:1px solid #d9e8bd;border-radius:16px;padding:12px}
+.freeDelSuggest h4{margin:0 0 8px;font-size:13.5px;color:var(--green)}
+.suggestRow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed #d9e8bd}
+.suggestRow:first-of-type{border-top:0}
+.suggestRow .sName{flex:1;font-size:13px;font-weight:700;min-width:0}
+.suggestRow .sName small{display:block;color:var(--muted);font-weight:600;font-size:11.5px}
+.suggestRow .sPrice{font-weight:900;color:var(--green);font-size:13.5px;white-space:nowrap}
+.suggestAdd{min-height:38px;padding:8px 14px;border-radius:999px;background:#f0f8d9;color:var(--green);border:1px solid #cfe788;font-weight:900;font-size:12.5px}
+.cartReminder{position:fixed;top:104px;left:50%;transform:translateX(-50%);z-index:44;width:min(520px,calc(100% - 24px));background:#fff;border:1.5px solid #cfe788;border-radius:18px;box-shadow:0 20px 44px rgba(15,81,50,.28);padding:13px 14px;display:flex;gap:10px;align-items:center}
+.cartReminder[hidden]{display:none}
+.cartReminder p{flex:1;margin:0;font-size:14px;font-weight:800;color:var(--ink)}
+.cartReminder .crView{min-height:42px;padding:9px 16px;border-radius:999px;background:var(--green);color:#fff;font-weight:900;white-space:nowrap}
+.cartReminder .crClose{width:36px;height:36px;border-radius:50%;font-size:18px;color:var(--muted);flex:0 0 auto}
+.installCorner{position:fixed;left:12px;bottom:18px;z-index:33;display:flex;align-items:center;gap:2px;background:var(--green);border-radius:999px;box-shadow:0 14px 30px rgba(15,81,50,.35);padding:4px 6px 4px 4px;transition:bottom .25s ease}
+.installCorner[hidden]{display:none}
+.installCornerBtn{min-height:44px;padding:10px 16px;border-radius:999px;color:#fff;font-weight:900;font-size:13.5px;white-space:nowrap}
+.installCornerClose{width:30px;height:30px;border-radius:50%;color:#d9ecc8;font-size:16px;flex:0 0 auto}
+body.hasStickyCart .installCorner{bottom:96px}
+@media(max-width:860px){
+  .installCorner{bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.hasStickyCart .installCorner{bottom:calc(164px + env(safe-area-inset-bottom))}
+  .cartReminder{top:132px}
+}
+/* design polish (no heavy animation) */
+.product{box-shadow:0 4px 16px rgba(21,35,27,.05);content-visibility:auto;contain-intrinsic-size:auto 300px}
+.product h3{font-size:14px}
+.price{letter-spacing:-.2px}
+.sectionHead,.railHead{margin-top:26px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+@media(prefers-color-scheme:dark){
+  #buyAgainSection{background:linear-gradient(145deg,#16281a,#12241a);border-color:#2a4a30}
+  .freeDelSuggest{background:#16241a;border-color:#2a4a30}
+  .freeDelSuggest h4{color:#b7f0c2}
+  .suggestRow{border-top-color:#2a4a30}
+  .suggestAdd{background:#1c3a22;color:#b7f0c2;border-color:#2e7d46}
+  .cartReminder{background:#16241a;border-color:#2e7d46}
+  .cartReminder p{color:#e8f3e4}
+  .product{box-shadow:0 4px 16px rgba(0,0,0,.35)}
+}
 </style>
 
 <script src="assets.js"></script>
@@ -801,6 +850,7 @@ function isSupabaseConfigured(){
       <button class="closeStatic" id="closeCartBtn" aria-label="Close cart">×</button>
     </div>
     <div class="freeDel" id="freeDel"><p id="freeDelText">Add ₹499 for FREE delivery</p><div class="freeDelTrack" role="progressbar" aria-label="Progress to free delivery" aria-valuemin="0" aria-valuemax="499" aria-valuenow="0" id="freeDelTrack"><i id="freeDelBar"></i></div></div>
+    <div class="freeDelSuggest" id="freeDelSuggest" hidden></div>
     <div class="cartList" id="cartList"></div>
     <div class="cartBottom" id="cartBottom">
       <div class="totalLine"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
@@ -808,7 +858,7 @@ function isSupabaseConfigured(){
       <div class="totalLine"><span>Delivery fee <small style="font-size:11px;color:#8aa08f">(Free above ₹499)</small></span><span id="cartDelivery">₹29</span></div>
       <div class="totalLine rainLine" id="rainLine" hidden><span>🌧️ Rain delivery charge</span><span id="cartRain">₹30</span></div>
       <div class="totalLine total"><span>Total</span><span id="cartTotal">₹0</span></div>
-      <div class="savingsLine" id="savingsLine" hidden><span>🎉 You save on this order</span><b id="savingsAmt">₹0</b></div>
+      <div class="savingsLine" id="savingsLine" hidden><span class="savingsHead">🎉 You save <b id="savingsAmt">₹0</b> on this order</span><span class="savingsBreak" id="savingsBreak"></span></div>
       <div class="minOrderLine" id="minOrderLine" tabindex="-1" role="status" hidden></div>
       <div class="checkout" id="checkoutBox">
         <h3>Delivery details</h3>
@@ -887,7 +937,7 @@ function isSupabaseConfigured(){
     </div>
 
     <div id="buyAgainSection" hidden>
-      <div class="railHead"><div><small id="buyAgainMeta">From your last order</small><h2>Buy again</h2></div><button class="buyAgainAll" id="buyAgainAll">Add all to basket</button></div>
+      <div class="railHead"><div><small id="buyAgainMeta">From your last order</small><h2>Buy again</h2></div><button class="buyAgainAll" id="buyAgainAll">↻ Order again</button></div>
       <div class="rail" id="buyAgainRail" aria-label="Buy again products"></div>
     </div>
 
@@ -945,6 +995,7 @@ function isSupabaseConfigured(){
 </nav>
 
 <button class="backTop" id="backTop" aria-label="Back to top">↑</button>
+ <div class="installCorner" id="installCorner" hidden><button type="button" class="installCornerBtn" id="installCornerBtn">📲 Install app</button><button type="button" class="installCornerClose" id="installCornerClose" aria-label="Hide install button">×</button></div>
 
 
 <div class="installPopup" id="installPopup" role="dialog" aria-label="Install TUM HUM basket app" hidden>
@@ -960,7 +1011,8 @@ function isSupabaseConfigured(){
 
 <div class="thanksOverlay" id="thanksOverlay" role="dialog" aria-modal="true" aria-label="Order placed" hidden><div class="thanksCard"><div class="thanksIcon">✅</div><h2>Thank you!</h2><p>Your order is placed. We will confirm it on WhatsApp shortly — please keep WhatsApp handy.</p><div class="thanksMeta" id="thanksMeta"></div><p>Need any change or want to cancel? Just reply on WhatsApp or call us there.</p><div class="thanksBtns"><button type="button" class="thanksPrimary" id="thanksContinue">Continue shopping</button><a class="thanksGhost" href="https://wa.me/918054780013" target="_blank" rel="noopener">Open WhatsApp chat</a></div></div></div>
 
-<div class="toast" id="toast"><i>✓</i><span id="toastText">Added to cart</span></div>
+<div class="cartReminder" id="cartReminder" role="status" hidden><p id="cartReminderText">🛒 Your basket has items waiting</p><button type="button" class="crView" id="cartReminderView">View basket</button><button type="button" class="crClose" id="cartReminderClose" aria-label="Dismiss reminder">×</button></div>
+ <div class="toast" id="toast"><i>✓</i><span id="toastText">Added to cart</span></div>
 
 <script>
 /* ---------- DATA ---------- */
@@ -4918,7 +4970,9 @@ function sanitizeProduct(p){
     unit:safeText(p.unit,40), price:price, mrp:Math.max(price,mrp),
     image:safeImageUrl(p.image),
     in_stock: !(p.in_stock === false || p.inStock === false || p.stock === 0),
-    veg_type: (p.veg_type === 'veg' || p.veg_type === 'non-veg') ? p.veg_type : ''
+    veg_type: (p.veg_type === 'veg' || p.veg_type === 'non-veg') ? p.veg_type : '',
+    created_at: safeText(p.created_at || p.createdAt || '', 40),
+    is_new: p.is_new === true || p.isNew === true
   };
   if(!out.id || !out.name || !out.cat || !out.unit || out.price<=0) return null;
   /* Pure veg store: never show egg/meat products, even from old DB rows.
@@ -5303,14 +5357,24 @@ function addControlHTML(p){
   }
   return `<button class="add" data-add="${esc(p.id)}" aria-label="Add ${esc(p.displayName)} to basket">ADD +</button>`;
 }
+function isNewProduct(p, now){
+  if(!p) return false;
+  if(p.is_new === true) return true;
+  if(!p.created_at) return false;
+  const t = new Date(p.created_at).getTime();
+  if(isNaN(t)) return false;
+  const age = (now || Date.now()) - t;
+  return age >= -24*60*60*1000 && age <= 14*24*60*60*1000;
+}
 function productCardHTML(p, idx){
   const pct = discountPct(p);
-  const badge = idx % 3 === 0 ? 'BESTSELLER' : (idx % 5 === 0 ? 'NEW' : 'FRESH PICK');
+  const isNew = isNewProduct(p);
   const img = safeImageUrl(p.image);
   const wished = wishlistIds.includes(p.id);
   const oos = !isInStock(p);
   return `<article class="product${oos ? ' outOfStock' : ''}" data-id="${esc(p.id)}">
-      ${oos ? `<span class="oosBadge">Out of stock</span>` : (pct > 0 ? `<span class="discountBadge">${esc(pct)}% OFF</span>` : `<span class="tag">${badge}</span>`)}
+      ${oos ? `<span class="oosBadge">Out of stock</span>` : (pct > 0 ? `<span class="discountBadge">${esc(pct)}% OFF</span>` : '')}
+      ${isNew ? `<span class="newBadge${(oos || pct > 0) ? ' below' : ''}">NEW</span>` : ''}
       <button class="wishBtn${wished?' active':''}" data-wish="${esc(p.id)}" aria-pressed="${wished?'true':'false'}" aria-label="${wished?'Remove':'Add'} ${esc(p.displayName)} ${wished?'from':'to'} wishlist">${wished?'❣️':'❣️'}</button>
       <div class="pic" data-zoom="${esc(p.id)}" role="button" tabindex="0" aria-label="View larger photo of ${esc(p.displayName)}">
         ${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" width="720" height="590" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span style="display:none;width:100%;height:100%;place-items:center">${esc(p.emoji)}</span>` : esc(p.emoji)}
@@ -5516,7 +5580,17 @@ function renderCart(){
 
   const savings = cartSavings();
   const savLine = $('#savingsLine');
-  if(savLine){ savLine.hidden = !(savings > 0 && cartItems.length); $('#savingsAmt').textContent = money(savings); }
+  if(savLine){
+    savLine.hidden = !(savings > 0 && cartItems.length);
+    $('#savingsAmt').textContent = money(savings);
+    const mrpSave = Math.max(0, savings - _t.wholesale);
+    const parts = [];
+    if(mrpSave > 0) parts.push('MRP savings ' + money(mrpSave));
+    if(_t.wholesale > 0) parts.push('Wholesale saving ' + money(_t.wholesale));
+    const brk = $('#savingsBreak'); if(brk) brk.textContent = parts.join('  ·  ');
+  }
+  renderFreeDelSuggestions(subtotal);
+  document.body.classList.toggle('hasStickyCart', totalQty > 0 && !cartOverlayEl.classList.contains('open'));
   updateChangeNoteVisibility();
   whatsappBtn.dataset.msg = buildOrderMessage(subtotal, delivery, total);
   whatsappBtn.style.display = cartItems.length? 'flex':'none';
@@ -6086,6 +6160,39 @@ function buildOrderMessage(subtotal, delivery, total, orderId, isPreorder){
   return msg;
 }
 
+
+/* MCQ round 5: free-delivery gap suggestions */
+function freeDelSuggestions(subtotal){
+  const gap = FREE_DELIVERY_THRESHOLD - subtotal;
+  if(!cartItems.length || gap <= 0 || gap > 150) return {gap: gap, items: []};
+  const inCart = new Set(cartItems.map(i=>i.productId));
+  const items = dedupeByName(PRODUCTS.filter(p=>isInStock(p) && !inCart.has(p.id) && safeNum(p.price) > 0))
+    .sort((a,b)=>{
+      const aOver = a.price >= gap ? 0 : 1, bOver = b.price >= gap ? 0 : 1;
+      if(aOver !== bOver) return aOver - bOver;
+      return Math.abs(a.price - gap) - Math.abs(b.price - gap);
+    }).slice(0,3);
+  return {gap: gap, items: items};
+}
+function renderFreeDelSuggestions(subtotal){
+  const box = $('#freeDelSuggest');
+  if(!box) return;
+  const r = freeDelSuggestions(subtotal);
+  if(!r.items.length){ box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  box.innerHTML = '<h4>🚚 Add ' + money(r.gap) + ' more for FREE delivery — try one of these:</h4>' +
+    r.items.map(p=>`<div class="suggestRow"><span class="sName">${esc(p.displayName)}<small>${esc(p.unit)}</small></span><span class="sPrice">${money(p.price)}</span><button type="button" class="suggestAdd" data-suggest-add="${esc(p.id)}" aria-label="Add ${esc(p.displayName)} to basket">ADD +</button></div>`).join('');
+}
+document.addEventListener('click', e=>{
+  const btn = e.target.closest('[data-suggest-add]');
+  if(!btn) return;
+  const p = PRODUCTS.find(x=>x.id===btn.dataset.suggestAdd);
+  if(!p) return;
+  const variant = defaultVariantFor(p);
+  const vp = PRODUCTS.find(x=>x.id===variant.productId) || p;
+  addToCart(vp, variant, 1);
+});
+
 /* buy again */
 function saveLastOrder(){
   try{
@@ -6115,6 +6222,8 @@ function renderBuyAgain(){
     const dt = new Date(order.date);
     meta.textContent = isNaN(dt) ? 'From your last order' : 'Last ordered ' + dt.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
   }
+  const allBtn = $('#buyAgainAll');
+  if(allBtn) allBtn.textContent = '↻ Order again (' + unique.length + (unique.length===1?' item':' items') + ')';
   rail.innerHTML = unique.map((p,i)=>productCardHTML(p,i)).join('');
 }
 const _buyRail = $('#buyAgainRail');
@@ -6146,7 +6255,7 @@ if(_buyAll) _buyAll.addEventListener('click', ()=>{
     added++;
   });
   renderCart();
-  showToast(added ? `Added ${added} item${added===1?'':'s'} from your last order` : 'Those items are no longer available');
+  showToast(added ? `↻ Added ${added} item${added===1?'':'s'} from your last order` + (skipped ? ` (${skipped} unavailable)` : '') : 'Those items are no longer available');
 });
 
 /* share + deep link */
@@ -6429,13 +6538,38 @@ function updateStoreBanner(){
   }, 2800);
 })();
 
+
+/* MCQ round 5: gentle cart reminder, once per session */
+(function initCartReminder(){
+  const box = $('#cartReminder');
+  if(!box) return;
+  function hide(){ box.hidden = true; }
+  const view = $('#cartReminderView'), close = $('#cartReminderClose');
+  if(view) view.addEventListener('click', ()=>{ hide(); openCart(); });
+  if(close) close.addEventListener('click', hide);
+  setTimeout(()=>{
+    try{
+      if(sessionStorage.getItem('thb_cart_reminded')) return;
+      const qty = cartItems.reduce((a,b)=>a+b.qty,0);
+      if(qty > 0 && !cartOverlayEl.classList.contains('open')){
+        sessionStorage.setItem('thb_cart_reminded','1');
+        const t = $('#cartReminderText');
+        if(t) t.textContent = '🛒 Your basket has ' + qty + (qty===1?' item':' items') + ' waiting';
+        box.hidden = false;
+        setTimeout(hide, 12000);
+      }
+    }catch(e){}
+  }, 1600);
+})();
+
 /* ---------- v5: PWA install popup (Q20, HTTPS only) ---------- */
 (function initInstallPopup(){
   const popup = $('#installPopup');
-  if(!popup || !window.isSecureContext) return;
+  const corner = $('#installCorner');
+  if(!popup) return;
   const KEY = 'thb_install_dismissed_at';
   const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  if(standalone) return;
+  if(standalone){ if(corner) corner.hidden = true; return; }
   function dismissedRecently(){
     try{
       const t = Number(localStorage.getItem(KEY) || 0);
@@ -6444,41 +6578,57 @@ function updateStoreBanner(){
   }
   function dismiss(){
     popup.hidden = true;
+    if(corner) corner.hidden = true;
     try{ localStorage.setItem(KEY, String(Date.now())); }catch(e){}
   }
+  function showCorner(){ if(corner && !dismissedRecently()) corner.hidden = false; }
+  showCorner();
   let deferred = null;
   window.addEventListener('beforeinstallprompt', e=>{
     e.preventDefault();
     deferred = e;
-    if(!dismissedRecently()) popup.hidden = false;
+    showCorner();
   });
   window.addEventListener('appinstalled', ()=>{
     popup.hidden = true;
+    if(corner) corner.hidden = true;
     try{ localStorage.setItem(KEY, String(Date.now())); }catch(e){}
     showToast('🧺 TUM HUM basket installed');
   });
   const installBtn = $('#installBtn'), laterBtn = $('#installLaterBtn');
   if(laterBtn) laterBtn.addEventListener('click', dismiss);
-  if(installBtn) installBtn.addEventListener('click', async ()=>{
-    if(!deferred){ dismiss(); return; }
+  async function runInstall(){
+    if(!deferred){ showInstructions(); return; }
     popup.hidden = true;
     try{
       deferred.prompt();
       const choice = await deferred.userChoice;
       if(!choice || choice.outcome !== 'accepted') dismiss();
-    }catch(e){ dismiss(); }
+      else if(corner) corner.hidden = true;
+    }catch(e){ showInstructions(); }
     deferred = null;
+  }
+  function showInstructions(){
+    const ua2 = window.navigator.userAgent || '';
+    const text = $('#installText');
+    if(text) text.textContent = /iphone|ipad|ipod/i.test(ua2)
+      ? 'Tap the Share button, then \u201cAdd to Home Screen\u201d to install the app.'
+      : 'Tap the browser menu (\u22ee), then \u201cAdd to Home screen\u201d / \u201cInstall app\u201d.';
+    if(installBtn) installBtn.textContent = 'Got it';
+    popup.hidden = false;
+  }
+  if(installBtn) installBtn.addEventListener('click', ()=>{
+    if(installBtn.textContent === 'Got it'){ popup.hidden = true; return; }
+    runInstall();
   });
+  const cornerBtn = $('#installCornerBtn'), cornerClose = $('#installCornerClose');
+  if(cornerBtn) cornerBtn.addEventListener('click', runInstall);
+  if(cornerClose) cornerClose.addEventListener('click', dismiss);
   /* iOS Safari has no beforeinstallprompt: show Add to Home Screen steps. */
   const ua = window.navigator.userAgent || '';
   const isIOS = /iphone|ipad|ipod/i.test(ua);
   const isSafari = /safari/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
-  if(isIOS && isSafari && !dismissedRecently()){
-    const text = $('#installText');
-    if(text) text.textContent = 'Tap the Share button, then “Add to Home Screen” to install the app.';
-    if(installBtn) installBtn.textContent = 'Got it';
-    setTimeout(()=>{ if(!standalone) popup.hidden = false; }, 3000);
-  }
+  if(isIOS && isSafari) showCorner();
 })();
 
 /* ---------- INIT ---------- */
@@ -6508,7 +6658,9 @@ async function loadFromSupabase(){
         mrp: p.mrp,
         image: p.image || '',
         in_stock: p.in_stock,
-        veg_type: p.veg_type
+        veg_type: p.veg_type,
+        created_at: p.created_at,
+        is_new: p.is_new
       }));
       return sanitizeProducts(mapped);
     }
